@@ -41,6 +41,9 @@
             android:name=".BuscarMascota"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
     </application>
+    <uses-permission
+        android:name="android.permission.POST_NOTIFICATIONS" />
 
 </manifest>

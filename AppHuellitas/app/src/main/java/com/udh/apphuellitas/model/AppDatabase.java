@@ -11,9 +11,10 @@ import androidx.room.RoomDatabase;
                 Mascota.class,
                 Vacuna.class,
                 Dieta.class,
-                VisitaVeterinaria.class
+                VisitaVeterinaria.class,
+                Recordatorio.class
         },
-        version = 4,
+        version = 5,
         exportSchema = false
 )
 
@@ -23,6 +24,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract VacunaDao vacunaDao();
     public abstract DietaDao dietaDao();
     public abstract VisitaVeterinariaDao visitaVeterinariaDao();
+    public abstract RecordatorioDao recordatorioDao();
 
     private static volatile AppDatabase INSTANCE;
 

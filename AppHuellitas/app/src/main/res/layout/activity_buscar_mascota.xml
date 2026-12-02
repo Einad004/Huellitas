@@ -8,7 +8,6 @@
     tools:context=".BuscarMascota">
 
     <ScrollView
-        xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#FAF7FF">
@@ -31,7 +30,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="21db873a-6ab0-426e-829b-b07578b2b5b4"
+                android:text="cb9a7c47-8249-405c-b7e8-7024c711f307"
                 android:inputType="text" />
 
             <Button
@@ -49,7 +48,6 @@
                 android:text="Los datos aparecerán aquí"
                 android:textSize="16sp"
                 />
-
 
             <TextView
                 android:layout_width="match_parent"
@@ -74,11 +72,13 @@
 
             <Button
                 android:id="@+id/btnEliminarVacuna"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Eliminar vacuna"
+                android:backgroundTint="@color/negativa"
                 android:enabled="false"
-                android:visibility="visible"/>
+                android:text="Eliminar vacuna"
+                android:textColor="@color/white"
+                android:visibility="visible" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -94,6 +94,23 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
+            <TextView
+                android:id="@+id/txtDetalleDieta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Busca una mascota para consultar su alimentación."
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btnEliminarDieta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/negativa"
+                android:enabled="false"
+                android:text="Eliminar alimentación"
+                android:textColor="@color/white"
+                android:visibility="visible" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -119,27 +136,45 @@
 
             <Button
                 android:id="@+id/btnEliminarVisita"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Eliminar visita veterinaria"
+                android:backgroundTint="@color/negativa"
                 android:enabled="false"
+                android:text="Eliminar visita veterinaria"
+                android:textColor="@color/white"
                 android:visibility="visible" />
 
+            <!-- RECORDATORIOS -->
             <TextView
-                android:id="@+id/txtDetalleDieta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Recordatorios registrados"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/contenedorRecordatorios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/txtDetalleRecordatorio"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Busca una mascota para consultar su alimentación."
+                android:text="Busca una mascota para consultar sus recordatorios."
                 android:textSize="15sp" />
 
             <Button
-                android:id="@+id/btnEliminarDieta"
-                android:layout_width="match_parent"
+                android:id="@+id/btnEliminarRecordatorio"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Eliminar alimentación"
+                android:backgroundTint="@color/negativa"
                 android:enabled="false"
-                android:visibility="visible" />
+                android:text="Eliminar recordatorio"
+                android:textColor="@color/white" />
 
             <Button
                 android:id="@+id/btnEditarMascota"
@@ -147,7 +182,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="Actualizar mascota y cuidados"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:backgroundTint="@color/positiva"
+                android:textColor="@color/white" />/>
 
             <Button
                 android:id="@+id/btnEliminarMascota"
@@ -155,7 +192,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="Eliminar mascota"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:backgroundTint="@color/negativa"
+                android:textColor="@color/white" />
 
         </LinearLayout>
     </ScrollView>

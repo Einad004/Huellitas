@@ -1,29 +1,34 @@
 package com.udh.apphuellitas.model;
 
-import java.util.Date;
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
 
+@Entity(tableName = "recordatorios")
 public class Recordatorio {
-    private String idRecordatorio;
+
+    @PrimaryKey
+    @NonNull
+    private String idRecordatorio = "";
+
     private String idMascota;
     private String titulo;
-    private Date fechaHora;
-    private String tipoNotificacion;
-    private boolean estadoActivo;
+    private String tipo;
+    private String fecha;
+    private String hora;
+    private String descripcion;
+    private boolean completado;
+    private boolean notificacionActiva;
 
-    public Recordatorio(String idRecordatorio, String idMascota, String titulo, Date fechaHora, String tipoNotificacion, boolean estadoActivo) {
-        this.idRecordatorio = idRecordatorio;
-        this.idMascota = idMascota;
-        this.titulo = titulo;
-        this.fechaHora = fechaHora;
-        this.tipoNotificacion = tipoNotificacion;
-        this.estadoActivo = estadoActivo;
+    public Recordatorio() {
     }
 
+    @NonNull
     public String getIdRecordatorio() {
         return idRecordatorio;
     }
 
-    public void setIdRecordatorio(String idRecordatorio) {
+    public void setIdRecordatorio(@NonNull String idRecordatorio) {
         this.idRecordatorio = idRecordatorio;
     }
 
@@ -43,27 +48,53 @@ public class Recordatorio {
         this.titulo = titulo;
     }
 
-    public Date getFechaHora() {
-        return fechaHora;
+    public String getTipo() {
+        return tipo;
     }
 
-    public void setFechaHora(Date fechaHora) {
-        this.fechaHora = fechaHora;
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 
-    public String getTipoNotificacion() {
-        return tipoNotificacion;
+    public String getFecha() {
+        return fecha;
     }
 
-    public void setTipoNotificacion(String tipoNotificacion) {
-        this.tipoNotificacion = tipoNotificacion;
+    public void setFecha(String fecha) {
+        this.fecha = fecha;
     }
 
-    public boolean isEstadoActivo() {
-        return estadoActivo;
+    public String getHora() {
+        return hora;
     }
 
-    public void setEstadoActivo(boolean estadoActivo) {
-        this.estadoActivo = estadoActivo;
+    public void setHora(String hora) {
+        this.hora = hora;
     }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public boolean isCompletado() {
+        return completado;
+    }
+
+    public void setCompletado(boolean completado) {
+        this.completado = completado;
+    }
+
+
+    public boolean isNotificacionActiva() {
+        return notificacionActiva;
+    }
+
+    public void setNotificacionActiva(boolean notificacionActiva) {
+        this.notificacionActiva = notificacionActiva;
+    }
+
 }

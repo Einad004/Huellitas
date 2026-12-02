@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
@@ -17,6 +18,7 @@ import android.widget.TextView;
 import com.udh.apphuellitas.model.AppDatabase;
 import com.udh.apphuellitas.model.Dieta;
 import com.udh.apphuellitas.model.Mascota;
+import com.udh.apphuellitas.model.Recordatorio;
 import com.udh.apphuellitas.model.Vacuna;
 import com.udh.apphuellitas.model.VisitaVeterinaria;
 
@@ -57,6 +59,14 @@ public class BuscarMascota extends MenuActivity {
     private List<VisitaVeterinaria> visitas = new ArrayList<>();
     private VisitaVeterinaria visitaSeleccionada;
 
+    // RECORDATORIO
+    private LinearLayout contenedorRecordatorios;
+    private TextView txtDetalleRecordatorio;
+    private Button btnEliminarRecordatorio;
+    private List<Recordatorio> recordatorios =
+            new ArrayList<>();
+    private Recordatorio recordatorioSeleccionado;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,6 +91,10 @@ public class BuscarMascota extends MenuActivity {
         contenedorVisitas = findViewById(R.id.contenedorVisitas);
         txtDetalleVisita = findViewById(R.id.txtDetalleVisita);
         btnEliminarVisita = findViewById(R.id.btnEliminarVisita);
+
+        contenedorRecordatorios = findViewById(R.id.contenedorRecordatorios);
+        txtDetalleRecordatorio = findViewById(R.id.txtDetalleRecordatorio);
+        btnEliminarRecordatorio = findViewById(R.id.btnEliminarRecordatorio);
 
         db = AppDatabase.getInstance(this);
         io = Executors.newSingleThreadExecutor();
@@ -147,6 +161,21 @@ public class BuscarMascota extends MenuActivity {
                         "Esta mascota no tiene visitas cargadas"
                 );
             }
+
+            if (recordatorioSeleccionado != null) {
+
+                intent.putExtra(
+                        "ID_RECORDATORIO",
+                        recordatorioSeleccionado.getIdRecordatorio()
+                );
+
+                android.util.Log.d(
+                        "HUELLITAS",
+                        "Enviando ID_RECORDATORIO: " +
+                                recordatorioSeleccionado.getIdRecordatorio()
+                );
+            }
+
             startActivity(intent);
         });
 
@@ -321,6 +350,7 @@ public class BuscarMascota extends MenuActivity {
                         listarVacunas(mascota.getIdMascota());
                         listarDietas(mascota.getIdMascota());
                         listarVisitas(mascota.getIdMascota());
+                        listarRecordatorios(mascota.getIdMascota());
 
                         btnEditarMascota.setVisibility(
                                 View.VISIBLE
@@ -802,7 +832,6 @@ public class BuscarMascota extends MenuActivity {
     }
 
     // Eliminar Visita
-
     private void eliminarVisita() {
 
         if (visitaSeleccionada == null ||
@@ -861,6 +890,140 @@ public class BuscarMascota extends MenuActivity {
             }
         });
     }
+
+    // RECORDAATORIO
+    // Listar recordatorio
+    private void listarRecordatorios(String idMascota) {
+
+        recordatorioSeleccionado = null;
+        recordatorios = new ArrayList<>();
+
+        btnEliminarRecordatorio.setEnabled(false);
+        contenedorRecordatorios.removeAllViews();
+
+        txtDetalleRecordatorio.setText(
+                "Busca una mascota para consultar sus recordatorios."
+        );
+
+        io.execute(() -> {
+
+            try {
+
+                List<Recordatorio> lista =
+                        db.recordatorioDao()
+                                .listarPorMascota(idMascota);
+
+                android.util.Log.d(
+                        "HUELLITAS",
+                        "Recordatorios encontrados: " +
+                                lista.size()
+                );
+
+                runOnUiThread(() -> {
+
+                    if (mascotaEncontrada == null ||
+                            !idMascota.equals(
+                                    mascotaEncontrada.getIdMascota())) {
+                        return;
+                    }
+
+                    recordatorios = lista;
+                    contenedorRecordatorios.removeAllViews();
+
+                    if (recordatorios.isEmpty()) {
+
+                        txtDetalleRecordatorio.setText(
+                                "Esta mascota no tiene recordatorios."
+                        );
+                        return;
+                    }
+
+                    txtDetalleRecordatorio.setText(
+                            "Toca un registro para seleccionarlo."
+                    );
+
+                    for (Recordatorio recordatorio
+                            : recordatorios) {
+
+                        LinearLayout fila =
+                                new LinearLayout(this);
+
+                        fila.setOrientation(
+                                LinearLayout.VERTICAL
+                        );
+
+                        fila.setPadding(12, 16, 12, 16);
+
+                        CheckBox check =
+                                new CheckBox(this);
+
+                        check.setText(
+                                recordatorio.getTitulo()
+                        );
+
+                        check.setChecked(
+                                recordatorio.isNotificacionActiva()
+                        );
+
+                        // Solo muestra el estado guardado.
+                        // No lo modifica hasta actualizar en Registro.
+                        check.setClickable(false);
+                        check.setFocusable(false);
+
+                        TextView detalle =
+                                new TextView(this);
+
+                        detalle.setText(
+                                "Fecha: " +
+                                        recordatorio.getFecha() +
+                                        "\nHora: " +
+                                        recordatorio.getHora()
+                        );
+
+                        detalle.setPadding(12, 0, 12, 12);
+
+                        fila.addView(check);
+                        fila.addView(detalle);
+
+                        fila.setOnClickListener(v -> {
+
+                            recordatorioSeleccionado =
+                                    recordatorio;
+
+                            txtDetalleRecordatorio.setText(
+                                    "Seleccionado: " +
+                                            recordatorio.getTitulo()
+                            );
+
+                            btnEliminarRecordatorio.setEnabled(
+                                    true
+                            );
+                        });
+
+                        contenedorRecordatorios.addView(
+                                fila
+                        );
+                    }
+                });
+
+            } catch (Exception e) {
+
+                android.util.Log.e(
+                        "HUELLITAS",
+                        "Error al listar recordatorios",
+                        e
+                );
+
+                runOnUiThread(() -> {
+
+                    txtDetalleRecordatorio.setText(
+                            "Error al consultar recordatorios"
+                    );
+                });
+            }
+        });
+    }
+
 
     @Override
     protected void onDestroy() {

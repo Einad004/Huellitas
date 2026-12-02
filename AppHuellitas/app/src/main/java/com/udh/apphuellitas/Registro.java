@@ -2,10 +2,12 @@
 package com.udh.apphuellitas;
 
 import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -14,6 +16,7 @@ import android.widget.Toast;
 import com.udh.apphuellitas.model.AppDatabase;
 import com.udh.apphuellitas.model.Dieta;
 import com.udh.apphuellitas.model.Mascota;
+import com.udh.apphuellitas.model.Recordatorio;
 import com.udh.apphuellitas.model.Vacuna;
 import com.udh.apphuellitas.model.VisitaVeterinaria;
 
@@ -21,7 +24,10 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -40,20 +46,20 @@ public class Registro extends MenuActivity {
     private String fechaNacimiento = "";
     private String idMascotaActual = "";
 
-    // 2. DATOS DE VACUNAS
+    // DATOS DE VACUNAS
     private EditText etNombreVacuna;
     private EditText etLoteVacuna;
     private Button btnFechaVacuna;
     private Button btnGuardarVacuna;
     private String fechaVacuna = "";
 
-    // 3. DATOS DE DIETAS
+    // DATOS DE DIETAS
     private EditText etMarcaAlimento;
     private EditText etRacionGramos;
     private EditText etFrecuenciaDiaria;
     private Button btnGuardarDieta;
 
-    // 4. VISITAS VETERINARIAS
+    // VISITAS VETERINARIAS
     private EditText etLugarVeterinaria;
     private EditText etMotivoVisita;
     private EditText etDiagnostico;
@@ -67,6 +73,17 @@ public class Registro extends MenuActivity {
     private Vacuna vacunaEditar;
     private Dieta dietaEditar;
     private VisitaVeterinaria visitaEditar;
+
+    // RECORDATORIOS
+    private Recordatorio recordatorioEditar;
+    private boolean notificacionActiva;
+    private EditText etTituloRecordatorio;
+    private Button btnFechaRecordatorio;
+    private Button btnHoraRecordatorio;
+    private Button btnGuardarRecordatorio;
+    private CheckBox cbActivarNotificacion;
+    private String fechaRecordatorio = "";
+    private String horaRecordatorio = "";
 
 
     // 5. INICIAR ACTIVITY
@@ -103,6 +120,13 @@ public class Registro extends MenuActivity {
         etDiagnostico = findViewById(R.id.etDiagnostico);
         btnFechaVisita = findViewById(R.id.btnFechaVisita);
         btnGuardarVisita = findViewById(R.id.btnGuardarVisita);
+
+        // Componentes recordatorios
+        etTituloRecordatorio = findViewById(R.id.etTituloRecordatorio);
+        btnFechaRecordatorio = findViewById(R.id.btnFechaRecordatorio);
+        btnHoraRecordatorio = findViewById(R.id.btnHoraRecordatorio);
+        cbActivarNotificacion = findViewById(R.id.cbActivarNotificacion);
+        btnGuardarRecordatorio = findViewById(R.id.btnGuardarRecordatorio);
 
         db = AppDatabase.getInstance(this);
         io = Executors.newSingleThreadExecutor();
@@ -177,11 +201,8 @@ public class Registro extends MenuActivity {
         // Habilitar cuidados solo con mascota
         actualizarBotonesCuidados();
 
-        // Eventos del formulario
-        btnFechaNacimiento.setOnClickListener(
-                v -> seleccionarFechaNacimiento()
-        );
-
+        // BOTONES
+        btnFechaNacimiento.setOnClickListener(v -> seleccionarFechaNacimiento());
 
         btnGuardarMascota.setOnClickListener(v -> {
             if (modoEdicion) {
@@ -191,14 +212,9 @@ public class Registro extends MenuActivity {
             }
         });
 
+        btnCancelarRegistro.setOnClickListener(v -> finish());
 
-        btnCancelarRegistro.setOnClickListener(
-                v -> finish()
-        );
-
-        btnFechaVacuna.setOnClickListener(
-                v -> seleccionarFechaVacuna()
-        );
+        btnFechaVacuna.setOnClickListener(v -> seleccionarFechaVacuna());
 
         btnGuardarVacuna.setOnClickListener(v -> {
             if (vacunaEditar != null) {
@@ -208,9 +224,7 @@ public class Registro extends MenuActivity {
             }
         });
 
-
         btnGuardarDieta.setOnClickListener(v -> {
-
             if (dietaEditar != null) {
                 actualizarDieta();
             } else {
@@ -218,11 +232,7 @@ public class Registro extends MenuActivity {
             }
         });
 
-
-        btnFechaVisita.setOnClickListener(
-                v -> seleccionarFechaVisita()
-        );
-
+        btnFechaVisita.setOnClickListener(v -> seleccionarFechaVisita());
 
         btnGuardarVisita.setOnClickListener(v -> {
             if (visitaEditar != null) {
@@ -231,6 +241,22 @@ public class Registro extends MenuActivity {
                 guardarVisita();
             }
         });
+
+
+        btnFechaRecordatorio.setOnClickListener(v -> seleccionarFechaRecordatorio());
+
+        btnHoraRecordatorio.setOnClickListener(v -> seleccionarHoraRecordatorio());
+
+        btnGuardarRecordatorio.setOnClickListener(v -> {
+
+            if (recordatorioEditar != null) {
+                actualizarRecordatorio();
+            } else {
+                guardarRecordatorio();
+            }
+        });
+
+
 
     }
 
@@ -495,6 +521,14 @@ public class Registro extends MenuActivity {
                                 "No se recibió ID_VISITA"
                         );
                     }
+
+                    // Recordatorio
+                    String idRecordatorio = getIntent().getStringExtra("ID_RECORDATORIO");
+
+                    if (idRecordatorio != null && !idRecordatorio.isEmpty()) {
+                        cargarRecordatorio(idRecordatorio);
+                    }
+
 
 
                 });
@@ -1182,7 +1216,6 @@ public class Registro extends MenuActivity {
     }
 
     // Actualizar Visita Veterinaria
-
     private void actualizarVisita() {
 
         if (visitaEditar == null) {
@@ -1298,6 +1331,336 @@ public class Registro extends MenuActivity {
         }
     }
 
+    // RECORDATORIOS
+    //Seleccionar Hora
+    private void seleccionarHoraRecordatorio() {
+
+        Calendar calendario = Calendar.getInstance();
+
+        TimePickerDialog dialogo = new TimePickerDialog(
+                this,
+                (view, hourOfDay, minute) -> {
+
+                    horaRecordatorio = String.format(
+                            Locale.US,
+                            "%02d:%02d",
+                            hourOfDay,
+                            minute
+                    );
+
+                    btnHoraRecordatorio.setText(
+                            horaRecordatorio
+                    );
+                },
+                calendario.get(Calendar.HOUR_OF_DAY),
+                calendario.get(Calendar.MINUTE),
+                true
+        );
+
+        dialogo.show();
+    }
+
+    //Seleccionar Fecha
+    private void seleccionarFechaRecordatorio() {
+
+        Calendar calendario = Calendar.getInstance();
+
+        DatePickerDialog dialogo = new DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+
+                    fechaRecordatorio = String.format(
+                            Locale.US,
+                            "%04d-%02d-%02d",
+                            year,
+                            month + 1,
+                            dayOfMonth
+                    );
+
+                    btnFechaRecordatorio.setText(
+                            fechaRecordatorio
+                    );
+                },
+                calendario.get(Calendar.YEAR),
+                calendario.get(Calendar.MONTH),
+                calendario.get(Calendar.DAY_OF_MONTH)
+        );
+
+        // Permitir únicamente fechas desde hoy
+        dialogo.getDatePicker().setMinDate(
+                System.currentTimeMillis() - 1000
+        );
+
+        dialogo.show();
+    }
+
+    // Seleccionar fechaValida
+    private boolean fechaRecordatorioValida() {
+
+        if (fechaRecordatorio.isEmpty()
+                || horaRecordatorio.isEmpty()) {
+
+            mostrarMensaje("Seleccione fecha y hora");
+            return false;
+        }
+
+        try {
+
+            SimpleDateFormat formato =
+                    new SimpleDateFormat(
+                            "yyyy-MM-dd HH:mm",
+                            Locale.US
+                    );
+
+            formato.setLenient(false);
+
+            Date fecha = formato.parse(
+                    fechaRecordatorio + " " + horaRecordatorio
+            );
+
+            if (fecha == null ||
+                    fecha.getTime() <= System.currentTimeMillis()) {
+
+                mostrarMensaje(
+                        "La fecha y hora deben ser futuras"
+                );
+
+                return false;
+            }
+
+            return true;
+
+        } catch (ParseException e) {
+
+            mostrarMensaje("Fecha y hora inválidas");
+            return false;
+        }
+    }
+
+    //Guardar recordatorio
+
+    private void guardarRecordatorio() {
+
+        if (!existeMascotaActual()) return;
+
+        String titulo = etTituloRecordatorio
+                .getText().toString().trim();
+
+        if (titulo.isEmpty()) {
+            etTituloRecordatorio.setError(
+                    "Ingrese un título"
+            );
+            return;
+        }
+
+        if (!fechaRecordatorioValida()) return;
+
+        Recordatorio recordatorio = new Recordatorio();
+
+        recordatorio.setIdRecordatorio(
+                UUID.randomUUID().toString()
+        );
+
+        recordatorio.setIdMascota(idMascotaActual);
+        recordatorio.setTitulo(titulo);
+        recordatorio.setTipo("General");
+        recordatorio.setDescripcion("");
+        recordatorio.setFecha(fechaRecordatorio);
+        recordatorio.setHora(horaRecordatorio);
+        recordatorio.setCompletado(false);
+
+        recordatorio.setNotificacionActiva(
+                cbActivarNotificacion.isChecked()
+        );
+
+        btnGuardarRecordatorio.setEnabled(false);
+
+        io.execute(() -> {
+
+            try {
+
+                db.recordatorioDao().insertar(recordatorio);
+
+                runOnUiThread(() -> {
+
+                    mostrarMensaje(
+                            "Recordatorio guardado correctamente"
+                    );
+
+                    etTituloRecordatorio.setText("");
+
+                    fechaRecordatorio = "";
+                    horaRecordatorio = "";
+
+                    btnFechaRecordatorio.setText(
+                            "Seleccionar fecha"
+                    );
+
+                    btnHoraRecordatorio.setText(
+                            "Seleccionar hora"
+                    );
+
+                    btnGuardarRecordatorio.setEnabled(true);
+                });
+
+            } catch (Exception e) {
+
+                android.util.Log.e(
+                        "HUELLITAS",
+                        "Error al guardar recordatorio",
+                        e
+                );
+
+                runOnUiThread(() -> {
+
+                    mostrarMensaje(
+                            "Error al guardar recordatorio"
+                    );
+
+                    btnGuardarRecordatorio.setEnabled(true);
+                });
+            }
+        });
+    }
+
+    // Cargar recordatorio
+    private void cargarRecordatorio(String id) {
+
+        io.execute(() -> {
+
+            try {
+
+                Recordatorio recordatorio =
+                        db.recordatorioDao().buscarPorId(id);
+
+                runOnUiThread(() -> {
+
+                    if (recordatorio == null ||
+                            !idMascotaActual.equals(
+                                    recordatorio.getIdMascota())) {
+
+                        mostrarMensaje(
+                                "Recordatorio no encontrado"
+                        );
+                        return;
+                    }
+
+                    recordatorioEditar = recordatorio;
+
+                    etTituloRecordatorio.setText(
+                            recordatorio.getTitulo()
+                    );
+
+                    fechaRecordatorio =
+                            recordatorio.getFecha();
+
+                    horaRecordatorio =
+                            recordatorio.getHora();
+
+                    cbActivarNotificacion.setChecked(
+                            recordatorio.isNotificacionActiva()
+                    );
+
+                    btnFechaRecordatorio.setText(
+                            fechaRecordatorio
+                    );
+
+                    btnHoraRecordatorio.setText(
+                            horaRecordatorio
+                    );
+
+                    btnGuardarRecordatorio.setText(
+                            "Actualizar recordatorio"
+                    );
+                });
+
+            } catch (Exception e) {
+
+                android.util.Log.e(
+                        "HUELLITAS",
+                        "Error al cargar recordatorio",
+                        e
+                );
+            }
+        });
+    }
+
+    // Actualizar recordatorio
+
+    private void actualizarRecordatorio() {
+
+        if (recordatorioEditar == null) return;
+
+        String titulo = etTituloRecordatorio
+                .getText().toString().trim();
+
+        if (titulo.isEmpty()) {
+            etTituloRecordatorio.setError(
+                    "Ingrese un título"
+            );
+            return;
+        }
+
+        if (!fechaRecordatorioValida()) return;
+
+        recordatorioEditar.setTitulo(titulo);
+        recordatorioEditar.setFecha(fechaRecordatorio);
+        recordatorioEditar.setHora(horaRecordatorio);
+
+        recordatorioEditar.setNotificacionActiva(
+                cbActivarNotificacion.isChecked()
+        );
+
+        btnGuardarRecordatorio.setEnabled(false);
+
+        io.execute(() -> {
+
+            try {
+
+                int filas = db.recordatorioDao()
+                        .actualizar(recordatorioEditar);
+
+                runOnUiThread(() -> {
+
+                    if (filas > 0) {
+
+                        mostrarMensaje(
+                                "Recordatorio actualizado"
+                        );
+
+                        finish();
+
+                    } else {
+
+                        mostrarMensaje(
+                                "No se encontró el recordatorio"
+                        );
+
+                        btnGuardarRecordatorio.setEnabled(true);
+                    }
+                });
+
+            } catch (Exception e) {
+
+                android.util.Log.e(
+                        "HUELLITAS",
+                        "Error al actualizar recordatorio",
+                        e
+                );
+
+                runOnUiThread(() -> {
+
+                    mostrarMensaje(
+                            "Error al actualizar recordatorio"
+                    );
+
+                    btnGuardarRecordatorio.setEnabled(true);
+                });
+            }
+        });
+    }
+
+
     // =====================================
     // 13. CONTROL DEL FORMULARIO
     // =====================================
@@ -1322,6 +1685,7 @@ public class Registro extends MenuActivity {
         btnGuardarVacuna.setEnabled(habilitado);
         btnGuardarDieta.setEnabled(habilitado);
         btnGuardarVisita.setEnabled(habilitado);
+        btnGuardarRecordatorio.setEnabled(habilitado);
     }
 
     private void bloquearFormularioMascota() {

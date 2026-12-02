@@ -8,7 +8,6 @@
     tools:context=".Registro">
 
     <ScrollView
-        xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
@@ -20,7 +19,7 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <!-- Encabezado -->
+            <!-- SECCION MASCOTA -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -37,7 +36,6 @@
                 android:textSize="14sp"
                 android:textColor="#666666" />
 
-            <!-- Nombre -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -54,7 +52,6 @@
                 android:inputType="textCapWords"
                 android:singleLine="true" />
 
-            <!-- Especie -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -68,7 +65,6 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="6dp" />
 
-            <!-- Raza -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -85,7 +81,6 @@
                 android:inputType="textCapWords"
                 android:singleLine="true" />
 
-            <!-- Fecha -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -95,12 +90,11 @@
 
             <Button
                 android:id="@+id/btnFechaNacimiento"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="Seleccionar fecha" />
 
-            <!-- Estado del registro -->
             <TextView
                 android:id="@+id/txtEstadoRegistro"
                 android:layout_width="match_parent"
@@ -110,33 +104,34 @@
                 android:textSize="14sp"
                 android:textColor="#6750A4" />
 
-            <!-- Guardar -->
             <Button
                 android:id="@+id/btnGuardarMascota"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Guardar mascota" />
+                android:text="Guardar mascota"
+                android:backgroundTint="@color/positiva"
+                android:textColor="@color/white" />
 
-            <!-- Cancelar -->
             <Button
                 android:id="@+id/btnCancelarRegistro"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Cancelar" />
+                android:text="Cancelar"
+                android:backgroundTint="@color/negativa"
+                android:textColor="@color/white" />
 
 
             <!-- SECCIÓN: VACUNAS -->
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
                 android:text="Registro de vacunas"
+                android:textColor="#6750A4"
                 android:textSize="22sp"
-                android:textStyle="bold"
-                android:textColor="#6750A4" />
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etNombreVacuna"
@@ -162,7 +157,7 @@
 
             <Button
                 android:id="@+id/btnFechaVacuna"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:text="Fecha de aplicación" />
@@ -173,11 +168,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="Guardar vacuna"
-                android:enabled="false" />
+                android:enabled="false"
+                android:backgroundTint="@color/positiva"
+                android:textColor="@color/white" />
 
 
             <!-- SECCIÓN: DIETA -->
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -217,11 +213,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="Guardar dieta"
-                android:enabled="false" />
+                android:enabled="false"
+                android:backgroundTint="@color/positiva"
+                android:textColor="@color/white" />
 
 
             <!-- SECCIÓN: VISITAS VETERINARIAS -->
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -229,11 +226,11 @@
                 android:text="Visitas veterinarias"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:textColor="#6750A4" />
+                android:textColor="@color/Morado" />
 
             <Button
                 android:id="@+id/btnFechaVisita"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="Fecha de visita" />
@@ -269,9 +266,58 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="Guardar visita veterinaria"
-                android:enabled="false" />
+                android:enabled="false"
+                android:backgroundTint="@color/positiva"
+                android:textColor="@color/white" />
 
-            
+
+            <!-- SECCION: RECORDATORIOS -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Recordatorios"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="@color/Morado" />
+
+            <EditText
+                android:id="@+id/etTituloRecordatorio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Título del recordatorio"
+                android:inputType="textCapSentences" />
+
+            <Button
+                android:id="@+id/btnFechaRecordatorio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Seleccionar fecha" />
+
+            <Button
+                android:id="@+id/btnHoraRecordatorio"
+                android:layout_width="162dp"
+                android:layout_height="wrap_content"
+                android:text="Seleccionar hora" />
+
+            <CheckBox
+                android:id="@+id/cbActivarNotificacion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Activar notificación"
+                android:checked="true" />
+
+            <Button
+                android:id="@+id/btnGuardarRecordatorio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Guardar recordatorio"
+                android:enabled="false"
+                android:backgroundTint="@color/positiva"
+                android:textColor="@color/white" />
+
+
+
         </LinearLayout>
 
 
