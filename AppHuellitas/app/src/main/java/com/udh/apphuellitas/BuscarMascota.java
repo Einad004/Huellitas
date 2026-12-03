@@ -14,6 +14,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.udh.apphuellitas.model.AppDatabase;
 import com.udh.apphuellitas.model.Dieta;
@@ -277,6 +278,27 @@ public class BuscarMascota extends MenuActivity {
                     .show();
         });
 
+
+        btnEliminarRecordatorio.setOnClickListener(v -> {
+
+            if (recordatorioSeleccionado == null ||
+                    mascotaEncontrada == null) {
+                return;
+            }
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Eliminar recordatorio")
+                    .setMessage(
+                            "¿Deseas eliminar este recordatorio?"
+                    )
+                    .setPositiveButton(
+                            "Eliminar",
+                            (dialog, which) ->
+                                    eliminarRecordatorio()
+                    )
+                    .setNegativeButton("Cancelar", null)
+                    .show();
+        });
 
 
     }
@@ -1023,6 +1045,78 @@ public class BuscarMascota extends MenuActivity {
             }
         });
     }
+
+    //Eliminar Recordatorio
+    private void eliminarRecordatorio() {
+
+        if (recordatorioSeleccionado == null ||
+                mascotaEncontrada == null) {
+            return;
+        }
+
+        Recordatorio recordatorio =
+                recordatorioSeleccionado;
+
+        String idMascota =
+                mascotaEncontrada.getIdMascota();
+
+        btnEliminarRecordatorio.setEnabled(false);
+
+        io.execute(() -> {
+
+            try {
+
+                int filas = db.recordatorioDao()
+                        .eliminar(recordatorio);
+
+                runOnUiThread(() -> {
+
+                    if (filas > 0) {
+
+                        recordatorioSeleccionado = null;
+
+                        Toast.makeText(
+                                this,
+                                "Recordatorio eliminado correctamente",
+                                Toast.LENGTH_SHORT
+                        ).show();
+
+                        listarRecordatorios(idMascota);
+
+                    } else {
+
+                        Toast.makeText(
+                                this,
+                                "No se encontró el recordatorio",
+                                Toast.LENGTH_SHORT
+                        ).show();
+
+                        btnEliminarRecordatorio.setEnabled(true);
+                    }
+                });
+
+            } catch (Exception e) {
+
+                android.util.Log.e(
+                        "HUELLITAS",
+                        "Error al eliminar recordatorio",
+                        e
+                );
+
+                runOnUiThread(() -> {
+
+                    Toast.makeText(
+                            this,
+                            "Error al eliminar recordatorio",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    btnEliminarRecordatorio.setEnabled(true);
+                });
+            }
+        });
+    }
+
 
 
     @Override

@@ -22,6 +22,9 @@ public interface MascotaDao {
     @Query("SELECT * FROM mascotas")
     List<Mascota> listar();
 
+    @Query("SELECT * FROM mascotas WHERE idUsuario = :usuario ORDER BY nombre ASC")
+    List<Mascota> listarPorUsuario(String usuario);
+
     @Query("SELECT * FROM mascotas WHERE idMascota = :id")
     Mascota buscarPorId(String id);
 

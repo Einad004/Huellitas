@@ -30,7 +30,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="cb9a7c47-8249-405c-b7e8-7024c711f307"
+                android:text="5aaf6849-21b7-4151-956a-0ce6aa73cf7f"
                 android:inputType="text" />
 
             <Button
@@ -46,8 +46,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:text="Los datos aparecerán aquí"
-                android:textSize="16sp"
-                />
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
